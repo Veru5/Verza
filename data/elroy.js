@@ -2,7 +2,7 @@
 window.STORIES = window.STORIES || {};
 window.STORIES.elroy = {
         id: 'elroy',
-        title: 'Elroy a světlo lesa',
+        title: 'Elroy a světlo lesa!',
         subtitle: 'Elroy and the Forest Spark',
         badge: 'Nové · 6 epizod',
         image: 'magician.png',

@@ -1,0 +1,25 @@
+// Společný slovník frází pro všechny příběhy ve Verze
+window.PHRASES = {
+      'set sail': { category: 'other', meaning: 'vyplout', note: 'Odplutí lodi nebo začátek nové cesty.', exampleEn: 'Tonight he wants to set sail for the Floating Islands.', exampleCz: 'Dnes v noci chce vyplout k Létajícím ostrovům.' },
+      'get through': { category: 'get', meaning: 'projít / dostat se skrz', note: 'Přirozené frázové sloveso pro překážky i mlhu.', exampleEn: 'It is almost time to get through the harbor mist.', exampleCz: 'Je skoro čas proplout přístavní mlhou.' },
+      'make sense': { category: 'make', meaning: 'dávat smysl', note: 'Základní kolokace pro pochopení souvislostí.', exampleEn: 'It makes sense now.', exampleCz: 'Teď už to dává smysl.' },
+      'take a look': { category: 'take', meaning: 'podívat se', note: 'Přirozenější než samotné look.', exampleEn: 'Take a look at the eastern sky.', exampleCz: 'Podívej se na východní oblohu.' },
+      'give someone a hand': { category: 'give', meaning: 'pomoct někomu', note: 'Běžný obrat pro pomoc.', exampleEn: 'Give me a hand with the sail!', exampleCz: 'Pomoz mi s plachtou!' },
+      'keep an eye on': { category: 'keep', meaning: 'dávat pozor na / hlídat', note: 'Používá se pro hlídání věcí i situace.', exampleEn: 'Keep an eye on the blue lantern.', exampleCz: 'Dávej pozor na modrou lucernu.' },
+      'take your time': { category: 'take', meaning: 'nespěchat', note: 'Uklidňující fráze.', exampleEn: 'Take your time with the lantern.', exampleCz: 'Klidně si dej s lucernou na čas.' },
+      'give up': { category: 'give', meaning: 'vzdát to', note: 'Nevzdat snahu.', exampleEn: 'He refused to give up.', exampleCz: 'Odmítl to vzdát.' },
+      'put off': { category: 'other', meaning: 'odložit', note: 'Odložit na později.', exampleEn: 'We cannot put off lighting the beacon.', exampleCz: 'Rozsvícení majáku nemůžeme odložit.' },
+      'look for': { category: 'other', meaning: 'hledat', note: 'Základní frázové sloveso.', exampleEn: 'Let us look for the stairs.', exampleCz: 'Pojďme hledat schody.' },
+      'find out': { category: 'other', meaning: 'zjistit', note: 'Odhalit pravdu.', exampleEn: 'Let us find out what happened.', exampleCz: 'Zjistěme, co se stalo.' },
+      'hold on': { category: 'other', meaning: 'držet se / počkat', note: 'V mluvené angličtině velmi časté.', exampleEn: 'Hold on to the railing.', exampleCz: 'Drž se zábradlí.' },
+      'figure out': { category: 'other', meaning: 'přijít na to / rozluštit', note: 'Vyřešit záhadu.', exampleEn: 'Lira tries to figure out the map.', exampleCz: 'Lira se snaží rozluštit mapu.' },
+      'carry on': { category: 'other', meaning: 'pokračovat dál', note: 'Pokračovat v činnosti.', exampleEn: 'Let us carry on together.', exampleCz: 'Pokračujme společně.' },
+      'step in': { category: 'other', meaning: 'vstoupit / zasáhnout', note: 'Vstoupit do prostoru nebo situace.', exampleEn: 'I will step in first.', exampleCz: 'Vstoupím první.' },
+      'turn out': { category: 'other', meaning: 'ukázat se / dopadnout', note: 'Skvělé pro závěr příběhu.', exampleEn: 'It turned out to be a great night.', exampleCz: 'Ukázalo se, že to byla skvělá noc.' },
+      'let go': { category: 'other', meaning: 'pustit / nechat být', note: 'Uvolnit sevření nebo vzpomínku.', exampleEn: 'The fog is ready to let go.', exampleCz: 'Mlha je připravena pustit.' },
+      'come up with': { category: 'other', meaning: 'přijít s (nápadem / kouzlem)', note: 'Ideální pro vymýšlení plánů, řešení nebo zaklínadel.', exampleEn: 'Elroy wants to come up with a gentle spell.', exampleCz: 'Elroy chce přijít s jemným kouzlem.' },
+      'stick with': { category: 'other', meaning: 'držet se čeho / vytrvat u toho', note: 'Znamená neměnit plán či rytmus, když to začne být těžké.', exampleEn: 'Stick with the rhythm and breathe.', exampleCz: 'Drž se rytmu a dýchej.' },
+      'work out': { category: 'other', meaning: 'rozluštit / vymyslet', note: 'Používá se pro výpočty, hádanky i verše.', exampleEn: 'Elroy tries to work out the missing rhyme.', exampleCz: 'Elroy se snaží rozluštit chybějící rým.' },
+      'dawn on': { category: 'other', meaning: 'dojít někomu (uvědomit si)', note: 'Krásné obrazné spojení – myšlenka „zasvítá“ jako úsvit.', exampleEn: 'It dawned on him that patience was the key.', exampleCz: 'Došlo mu, že klíčem je trpělivost.' },
+      'hold onto': { category: 'other', meaning: 'udržet se čeho / nepustit', note: 'Pro udržení pozornosti, naděje i předmětu.', exampleEn: 'Hold onto your focus for one more breath.', exampleCz: 'Udrž soustředění ještě jeden nádech.' }
+    };

@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verza – Interaktivní příběhy (Ep. 1–6)</title>
+  <link rel="icon" type="image/png" href="logo_1024_w.png" />
+  <link rel="apple-touch-icon" href="logo_1024_w.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            plum: { 950: '#0b0812', 900: '#120d1d', 850: '#171128', 800: '#1d1433', 700: '#281c45' },
+            aqua: { 400: '#2ce6d6', 500: '#16c9ba', 900: '#0b3a3a' },
+            amethyst: { 400: '#c084fc', 500: '#a855f7', 600: '#9333ea', 900: '#31134d' }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #120d1d;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(168, 85, 247, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(44, 230, 214, 0.12), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(168, 85, 247, 0.1), transparent 45%);
+      color: #f3f0fa;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: linear-gradient(180deg, rgba(29, 20, 51, 0.78) 0%, rgba(20, 14, 36, 0.86) 100%);
+      border: 1px solid rgba(192, 132, 252, 0.18);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+    }
+    .phrase-token {
+      display: inline-block;
+      padding: 0 6px;
+      margin: 0 1px;
+      border-radius: 7px;
+      font-weight: 600;
+      color: #2ce6d6;
+      background: rgba(44, 230, 214, 0.11);
+      border-bottom: 1.5px solid rgba(44, 230, 214, 0.65);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .phrase-token:hover, .phrase-token:active {
+      background: rgba(44, 230, 214, 0.24);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+    .phrase-token.saved {
+      color: #e9d5ff;
+      background: rgba(168, 85, 247, 0.2);
+      border-bottom-color: #a855f7;
+    }
+    .word-token {
+      border-radius: 5px;
+      padding: 0 2px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+    .word-token:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+    .word-token.selected-word {
+      background: rgba(44, 230, 214, 0.24);
+      color: #2ce6d6;
+      box-shadow: 0 0 0 1px rgba(44, 230, 214, 0.5);
+    }
+    .word-token.saved-word {
+      border-bottom: 1px dotted rgba(192, 132, 252, 0.75);
+    }
+    .cz-highlight {
+      display: inline-block;
+      padding: 0 5px;
+      margin: 0 1px;
+      border-radius: 6px;
+      background: rgba(44, 230, 214, 0.22);
+      color: #ffffff;
+      font-weight: 700;
+      border-bottom: 2px solid #2ce6d6;
+      box-shadow: 0 0 14px rgba(44, 230, 214, 0.25);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .nav-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(44, 230, 214, 0.45) rgba(255, 255, 255, 0.06);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 28px), transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 28px), transparent 100%);
+    }
+    .nav-scroll::-webkit-scrollbar { height: 3px; }
+    .nav-scroll::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.06); border-radius: 999px; }
+    .nav-scroll::-webkit-scrollbar-thumb { background: rgba(44, 230, 214, 0.55); border-radius: 999px; }
+    @keyframes riseIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-rise { animation: riseIn 0.28s ease-out forwards; }
+    .speaking-active {
+      border-color: rgba(44, 230, 214, 0.75) !important;
+      box-shadow: 0 0 0 1px rgba(44, 230, 214, 0.35), 0 0 24px -6px rgba(44, 230, 214, 0.28);
+    }
+    .timer-bar-fill { transition: width 0.1s linear; }
+    .text-blur-target { transition: filter 0.25s ease, opacity 0.25s ease; }
+    .text-blurred {
+      filter: blur(7px);
+      user-select: none;
+      -webkit-user-select: none;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+  </style>
+</head>
+<body class="flex flex-col">
+
+  <!-- HORNÍ LIŠTA -->
+  <header id="app-header" class="hidden sticky top-0 z-30 bg-transparent backdrop-blur-md border-b border-aqua-400/20">
+    <div class="max-w-3xl mx-auto px-4 pt-3 pb-2.5 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button onclick="goToLanding()" class="w-9 h-9 rounded-xl flex items-center justify-center shadow-lg shadow-amethyst-500/20 shrink-0 overflow-hidden" title="Zpět na úvod">
+            <img src="logo_1024_w.png" alt="Verza logo" class="w-full h-full object-cover" />
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-none">Verza</h1>
+            </div>
+          </div>
+        </div>
+        <button onclick="goToLanding()" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-amethyst-400/25 text-xs font-bold text-slate-200 transition-colors shrink-0">
+          ← Všechny příběhy
+        </button>
+      </div>
+
+      <div class="relative">
+        <nav class="nav-scroll flex items-center gap-1.5 overflow-x-auto pb-1.5 pr-5" aria-label="Hlavní navigace">
+          <button id="nav-story" onclick="switchTab('story')" class="nav-tab shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-aqua-400/15 text-aqua-400 border border-aqua-400/40">
+            Příběh
+          </button>
+          <button id="nav-collection" onclick="switchTab('collection')" class="nav-tab shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-slate-300 border border-transparent hover:bg-white/5">
+            Sbírka <span id="nav-saved-count" class="ml-1 text-[10px] px-1.5 py-0.5 rounded-full bg-amethyst-500/25 text-amethyst-300">0</span>
+          </button>
+          <button id="nav-vocab" onclick="switchTab('vocab')" class="nav-tab shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-slate-300 border border-transparent hover:bg-white/5">
+            Slovníček <span id="nav-vocab-count" class="ml-1 text-[10px] px-1.5 py-0.5 rounded-full bg-aqua-400/20 text-aqua-300">0</span>
+          </button>
+          <button id="nav-blitz" onclick="switchTab('blitz')" class="nav-tab shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-slate-300 border border-transparent hover:bg-white/5">
+            Bleskové kolo
+          </button>
+        </nav>
+        <span class="pointer-events-none absolute right-0 top-1.5 text-aqua-400/80 text-xs font-bold select-none" aria-hidden="true">›</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- HLAVNÍ OBSAH -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 sm:py-7 pb-24">
+
+    <!-- LANDING PAGE (ÚVOD) -->
+    <section id="landing-page" class="space-y-6 animate-rise">
+      <div class="pt-1 pb-2 text-left space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="inline-flex items-center justify-start gap-3">
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg shadow-amethyst-500/25 shrink-0 overflow-hidden">
+              <img src="logo_1024_w.png" alt="Verza logo" class="w-full h-full object-cover" />
+            </div>
+            <div>
+              <div class="text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-none">Verza</div>
+              <div class="text-[11px] font-semibold text-amethyst-300 mt-0.5">Interaktivní příběhy</div>
+            </div>
+          </div>
+          <span class="inline-flex self-start sm:self-auto items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-aqua-400/15 text-aqua-400 border border-aqua-400/35">
+            ✨ Interaktivní čtení &amp; poslech
+          </span>
+        </div>
+        <div class="space-y-2">
+          <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+            Angličtina s příběhem!
+          </h1>
+          <p class="text-sm sm:text-base text-slate-300 max-w-xl leading-relaxed">
+            Vyber si krátký fantasy příběh, poslouchej výslovnost, ukládej fráze do sbírky a procvičuj je v bleskovém kole.
+          </p>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex items-center justify-between gap-2 px-1">
+          <h2 class="text-base sm:text-lg font-extrabold text-white">Příběhy</h2>
+          <span class="text-xs text-slate-400">Rozklikni příběh pro zahájení</span>
+        </div>
+        <div id="landing-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- ZÁLOŽKA 1: PŘÍBĚH -->
+    <section id="tab-story" class="hidden space-y-5 animate-rise">
+      <!-- Název aktuálního příběhu -->
+      <div id="story-banner" class="glass-card rounded-2xl overflow-hidden border border-amethyst-400/25">
+        <div id="story-banner-media" class="relative h-40 sm:h-52 w-full overflow-hidden">
+          <img id="story-banner-img" src="" alt="" class="w-full h-full object-cover object-top" />
+          <div id="story-banner-svg" class="hidden w-full h-full"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-plum-950 via-plum-950/35 to-transparent"></div>
+        </div>
+        <div class="px-4 py-3.5 flex items-center justify-between gap-2 flex-wrap">
+          <h2 id="story-heading" class="text-xl sm:text-2xl font-extrabold tracking-tight text-white"></h2>
+          <span id="story-subtitle-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amethyst-500/20 text-amethyst-300 border border-amethyst-400/30"></span>
+        </div>
+      </div>
+
+      <!-- Přepínač epizod -->
+      <div id="episode-switcher" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+
+      <!-- Ovládací lišta -->
+      <div class="glass-card rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider font-bold text-amethyst-400">Režim čtení a poslech</div>
+          <p class="text-xs text-slate-300 mt-0.5">Klepni na tyrkysové fráze a otevři jejich význam, výslovnost i uložení do sbírky.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="inline-flex bg-plum-950/75 border border-amethyst-400/20 rounded-xl p-1 text-xs font-bold" role="group" aria-label="Režim překladu">
+            <button id="lang-en" onclick="setLangMode('en')" class="lang-btn px-2 sm:px-2.5 py-1.5 rounded-lg transition-all text-slate-400 hover:text-white">EN</button>
+            <button id="lang-both" onclick="setLangMode('both')" class="lang-btn px-2 sm:px-2.5 py-1.5 rounded-lg transition-all bg-amethyst-500/30 text-white border border-amethyst-400/40">EN + CZ</button>
+            <button id="lang-cz" onclick="setLangMode('cz')" class="lang-btn px-2 sm:px-2.5 py-1.5 rounded-lg transition-all text-slate-400 hover:text-white">CZ</button>
+          </div>
+          <div class="inline-flex bg-plum-950/75 border border-amethyst-400/20 rounded-xl p-1 text-[11px] font-bold" title="Rychlost anglického hlasu">
+            <button id="rate-085" onclick="setSpeechRate(0.85)" class="px-2.5 py-1.5 rounded-lg transition-all text-slate-400 hover:text-white">0.85×</button>
+            <button id="rate-100" onclick="setSpeechRate(1.0)" class="px-2.5 py-1.5 rounded-lg transition-all bg-aqua-400 text-plum-950">1.0×</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="story-stream" class="space-y-4"></div>
+
+      <div id="story-restart-wrap" class="hidden pt-2 text-center">
+        <button onclick="resetStory()" class="text-xs font-semibold text-slate-400 hover:text-aqua-400 underline underline-offset-4 transition-colors">
+          Přehrát epizodu od začátku
+        </button>
+      </div>
+    </section>
+
+    <!-- ZÁLOŽKA 2: SBÍRKA -->
+    <section id="tab-collection" class="hidden space-y-5 animate-rise">
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amethyst-400">Tvůj osobní deník</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white mt-0.5">Sbírka frází</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="exportCollection()" class="px-3 py-2 rounded-xl bg-aqua-400/15 hover:bg-aqua-400/25 border border-aqua-400/35 text-aqua-400 text-xs font-bold transition-colors">Exportovat</button>
+            <button onclick="resetCollectionPrompt()" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-rose-300 text-xs font-bold transition-colors">Vymazat</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="filter-all" onclick="setCollectionFilter('all')" class="col-filter px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amethyst-500/30 text-white border border-amethyst-400/40">Vše</button>
+          <button id="filter-get" onclick="setCollectionFilter('get')" class="col-filter px-3.5 py-1.5 rounded-xl text-xs font-bold bg-plum-950/60 text-slate-300 border border-white/10">get</button>
+          <button id="filter-make" onclick="setCollectionFilter('make')" class="col-filter px-3.5 py-1.5 rounded-xl text-xs font-bold bg-plum-950/60 text-slate-300 border border-white/10">make</button>
+          <button id="filter-take" onclick="setCollectionFilter('take')" class="col-filter px-3.5 py-1.5 rounded-xl text-xs font-bold bg-plum-950/60 text-slate-300 border border-white/10">take</button>
+          <button id="filter-give" onclick="setCollectionFilter('give')" class="col-filter px-3.5 py-1.5 rounded-xl text-xs font-bold bg-plum-950/60 text-slate-300 border border-white/10">give</button>
+          <button id="filter-keep" onclick="setCollectionFilter('keep')" class="col-filter px-3.5 py-1.5 rounded-xl text-xs font-bold bg-plum-950/60 text-slate-300 border border-white/10">keep</button>
+          <button id="filter-other" onclick="setCollectionFilter('other')" class="col-filter px-3.5 py-1.5 rounded-xl text-xs font-bold bg-plum-950/60 text-slate-300 border border-white/10">další</button>
+        </div>
+
+        <div id="reset-confirm-bar" class="hidden rounded-xl border border-rose-400/35 bg-rose-950/40 p-3 flex items-center justify-between gap-3">
+          <span class="text-xs text-rose-200 font-medium">Opravdu chceš vymazat celou sbírku z prohlížeče?</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="confirmClearCollection()" class="px-3 py-1.5 rounded-lg bg-rose-500 text-white text-xs font-bold">Ano, smazat</button>
+            <button onclick="cancelClearCollection()" class="px-3 py-1.5 rounded-lg bg-white/10 text-slate-200 text-xs font-semibold">Zrušit</button>
+          </div>
+        </div>
+      </div>
+      <div id="collection-list" class="space-y-3"></div>
+    </section>
+
+    <!-- ZÁLOŽKA 3: SLOVNÍČEK -->
+    <section id="tab-vocab" class="hidden space-y-5 animate-rise">
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-aqua-400">Osobní slovní zásoba</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white mt-0.5">Slovníček neznámých slov</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="exportVocab()" class="px-3 py-2 rounded-xl bg-aqua-400/15 hover:bg-aqua-400/25 border border-aqua-400/35 text-aqua-400 text-xs font-bold transition-colors">Exportovat</button>
+            <button onclick="resetVocabPrompt()" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-rose-300 text-xs font-bold transition-colors">Vymazat</button>
+          </div>
+        </div>
+
+        <div id="vocab-reset-confirm-bar" class="hidden rounded-xl border border-rose-400/35 bg-rose-950/40 p-3 flex items-center justify-between gap-3">
+          <span class="text-xs text-rose-200 font-medium">Opravdu chceš vymazat celý slovníček z prohlížeče?</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="confirmClearVocab()" class="px-3 py-1.5 rounded-lg bg-rose-500 text-white text-xs font-bold">Ano, smazat</button>
+            <button onclick="cancelClearVocab()" class="px-3 py-1.5 rounded-lg bg-white/10 text-slate-200 text-xs font-semibold">Zrušit</button>
+          </div>
+        </div>
+
+        <form id="vocab-form" onsubmit="addVocabWord(event)" class="space-y-3 pt-2 border-t border-white/10">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="vocab-en-input" class="block text-[11px] font-bold text-slate-300 mb-1">Anglické slovo / výraz *</label>
+              <input id="vocab-en-input" type="text" required placeholder="např. hazel, clearing..." class="w-full px-3.5 py-2.5 rounded-xl bg-plum-950/80 border border-amethyst-400/25 focus:border-aqua-400 focus:outline-none text-sm text-white placeholder-slate-500 transition-colors" />
+            </div>
+            <div>
+              <label for="vocab-cz-input" class="block text-[11px] font-bold text-slate-300 mb-1">Český překlad *</label>
+              <input id="vocab-cz-input" type="text" required placeholder="např. lískový, palouk..." class="w-full px-3.5 py-2.5 rounded-xl bg-plum-950/80 border border-amethyst-400/25 focus:border-aqua-400 focus:outline-none text-sm text-white placeholder-slate-500 transition-colors" />
+            </div>
+          </div>
+          <div>
+            <label for="vocab-note-input" class="block text-[11px] font-bold text-slate-300 mb-1">Příklad věty nebo poznámka (volitelné)</label>
+            <input id="vocab-note-input" type="text" placeholder="např. Elroy holds a hazel wand." class="w-full px-3.5 py-2.5 rounded-xl bg-plum-950/80 border border-amethyst-400/25 focus:border-aqua-400 focus:outline-none text-sm text-white placeholder-slate-500 transition-colors" />
+          </div>
+          <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-aqua-400 hover:bg-aqua-500 active:scale-[0.98] text-plum-950 font-extrabold text-sm shadow-lg shadow-aqua-400/20 transition-all">
+            + Přidat do slovníčku
+          </button>
+        </form>
+      </div>
+
+      <div class="glass-card rounded-2xl p-3 sm:p-3.5 flex items-center gap-2.5">
+        <span class="text-slate-400 pl-1" aria-hidden="true">🔍</span>
+        <input id="vocab-search-input" type="text" oninput="renderVocab()" placeholder="Hledat anglicky nebo česky..." class="w-full bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none" />
+      </div>
+      <div id="vocab-list" class="space-y-3"></div>
+    </section>
+
+    <!-- ZÁLOŽKA 4: BLESKOVÉ KOLO -->
+    <section id="tab-blitz" class="hidden space-y-5 animate-rise">
+      <div id="blitz-intro" class="glass-card rounded-2xl p-6 text-center space-y-4">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-aqua-400/25 to-amethyst-500/25 border border-aqua-400/35 flex items-center justify-center text-2xl">⚡</div>
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-aqua-400">10 sekund na reakci</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-1">Bleskové kolo</h2>
+          <p id="blitz-intro-desc" class="text-sm text-slate-300 max-w-md mx-auto mt-2 leading-relaxed">Doplň správné slovo do fráze z aktuální epizody dřív, než vyprší časomíra.</p>
+        </div>
+        <button onclick="startBlitz()" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-aqua-400 hover:bg-aqua-500 active:scale-[0.98] text-plum-950 font-extrabold text-sm shadow-lg shadow-aqua-400/20 transition-all">
+          Spustit bleskové kolo
+        </button>
+      </div>
+
+      <div id="blitz-active" class="hidden glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span id="blitz-progress" class="text-slate-300">Otázka 1 / 5</span>
+          <div class="flex items-center gap-3">
+            <span class="text-amethyst-300">Série: <span id="blitz-streak" class="text-white">0</span> 🔥</span>
+            <span id="blitz-time-label" class="font-mono text-aqua-400 w-10 text-right">10.0s</span>
+          </div>
+        </div>
+        <div class="h-2 w-full rounded-full bg-plum-950 overflow-hidden border border-white/10">
+          <div id="blitz-timer-bar" class="timer-bar-fill h-full bg-gradient-to-r from-amethyst-500 to-aqua-400" style="width: 100%"></div>
+        </div>
+        <div class="bg-plum-950/65 border border-amethyst-400/20 rounded-2xl p-5 text-center space-y-2">
+          <p id="blitz-sentence" class="text-lg sm:text-xl font-bold text-white leading-relaxed"></p>
+          <p id="blitz-hint" class="text-xs sm:text-sm text-slate-400"></p>
+        </div>
+        <div id="blitz-options" class="grid grid-cols-3 gap-2.5 sm:gap-3"></div>
+        <div id="blitz-feedback" class="hidden rounded-xl p-4 text-sm space-y-1.5"></div>
+        <div class="flex justify-end">
+          <button id="blitz-next-btn" onclick="nextBlitzQuestion()" class="hidden px-5 py-2.5 rounded-xl bg-aqua-400 hover:bg-aqua-500 text-plum-950 font-extrabold text-sm transition-all">
+            Další otázka →
+          </button>
+        </div>
+      </div>
+
+      <div id="blitz-summary" class="hidden glass-card rounded-2xl p-6 text-center space-y-4">
+        <div class="text-4xl">✨</div>
+        <div>
+          <h3 class="text-xl font-extrabold text-white">Kolo dokončeno!</h3>
+          <p class="text-sm text-slate-300 mt-1">Tvoje skóre v bleskové výzvě:</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3 max-w-xs mx-auto pt-1">
+          <div class="rounded-xl bg-plum-950/70 border border-aqua-400/25 p-3">
+            <div class="text-[11px] text-slate-400 font-semibold">Správně</div>
+            <div id="blitz-final-score" class="text-2xl font-extrabold text-aqua-400 mt-0.5">0 / 5</div>
+          </div>
+          <div class="rounded-xl bg-plum-950/70 border border-amethyst-400/25 p-3">
+            <div class="text-[11px] text-slate-400 font-semibold">Nejlepší série</div>
+            <div id="blitz-best-streak" class="text-2xl font-extrabold text-amethyst-400 mt-0.5">0</div>
+          </div>
+        </div>
+        <p id="blitz-final-msg" class="text-xs sm:text-sm text-slate-300 max-w-md mx-auto"></p>
+        <div class="flex items-center justify-center gap-2.5 pt-2 flex-wrap">
+          <button onclick="startBlitz()" class="px-5 py-2.5 rounded-xl bg-aqua-400 hover:bg-aqua-500 text-plum-950 font-extrabold text-sm">Hrát znovu</button>
+          <button id="blitz-next-chapter-btn" onclick="continueAfterBlitz()" class="px-5 py-2.5 rounded-xl bg-amethyst-500/25 hover:bg-amethyst-500/35 border border-amethyst-400/45 text-amethyst-100 font-bold text-sm">Pokračovat na další kapitolu →</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SPODNÍ ZÁSUVKA PRO DETAIL FRÁZE -->
+  <div id="phrase-backdrop" class="hidden fixed inset-0 z-40 bg-black/65 backdrop-blur-sm" onclick="closePhraseDrawer()"></div>
+  <div id="phrase-drawer" class="hidden fixed inset-x-0 bottom-0 z-50 max-w-2xl mx-auto p-3 sm:p-4 animate-rise">
+    <div class="glass-card rounded-3xl p-5 space-y-4 border-amethyst-400/35 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="drawer-category" class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amethyst-500/25 text-amethyst-300 border border-amethyst-400/35">other</span>
+            <span class="text-[11px] text-slate-400">Fráze ze scény</span>
+          </div>
+          <h3 id="drawer-phrase" class="text-xl font-extrabold text-aqua-400 mt-1"></h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="drawer-speak-btn" onclick="speakDrawerPhrase(this)" class="w-10 h-10 rounded-xl bg-aqua-400/15 hover:bg-aqua-400/25 border border-aqua-400/35 text-aqua-400 flex items-center justify-center transition-colors" title="Poslechnout výslovnost">🔊</button>
+          <button onclick="closePhraseDrawer()" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 flex items-center justify-center transition-colors" title="Zavřít">✕</button>
+        </div>
+      </div>
+      <div class="space-y-2.5">
+        <div class="rounded-xl bg-plum-950/70 border border-white/10 p-3">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Český význam</div>
+          <div id="drawer-meaning" class="text-sm sm:text-base font-bold text-white mt-0.5"></div>
+        </div>
+        <div class="rounded-xl bg-plum-950/70 border border-white/10 p-3">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Tón a použití</div>
+          <p id="drawer-note" class="text-xs sm:text-sm text-slate-300 mt-0.5 leading-relaxed"></p>
+        </div>
+        <div class="rounded-xl bg-plum-950/70 border border-white/10 p-3">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Příklad v kontextu</div>
+          <p id="drawer-example-en" class="text-sm font-semibold text-white mt-0.5"></p>
+          <p id="drawer-example-cz" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+      </div>
+      <button id="drawer-save-btn" onclick="toggleSaveCurrentPhrase()" class="w-full py-3 rounded-xl font-extrabold text-sm transition-all flex items-center justify-center gap-2 bg-aqua-400 hover:bg-aqua-500 text-plum-950 shadow-lg shadow-aqua-400/20">
+        Uložit do sbírky
+      </button>
+    </div>
+  </div>
+
+  <div id="toast" class="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-plum-800 border border-aqua-400/45 text-xs font-bold text-white shadow-xl"></div>
+
+  <script src="data/phrases.js"></script>
+  <script src="data/starlight.js"></script>
+  <script src="data/elroy.js"></script>
+  <script>
+    const PHRASES = window.PHRASES || {};
+
+    const WORD_GLOSSARY = {
+      deck: { cz: 'paluba', hint: 'horní otevřená část lodi' },
+      ship: { cz: 'loď', hint: 'plavidlo' },
+      wooden: { cz: 'dřevěný', hint: 'ze dřeva' },
+      silver: { cz: 'stříbrný', hint: 'barvy stříbra' },
+      fog: { cz: 'mlha', hint: 'hustý opar' },
+      sails: { cz: 'plachty', hint: 'plachty na lodi' },
+      sail: { cz: 'plachta', hint: 'lodní plachta' },
+      tonight: { cz: 'dnes', hint: 'dnes v noci' },
+      floating: { cz: 'létající', hint: 'vznášející se' },
+      islands: { cz: 'ostrovy', hint: 'ostrovy' },
+      tide: { cz: 'příliv', hint: 'vzestup hladiny' },
+      clouds: { cz: 'mraky', hint: 'oblaka' },
+      harbor: { cz: 'přístav', hint: 'kotviště lodí' },
+      mist: { cz: 'mlha', hint: 'jemný opar' },
+      wind: { cz: 'vítr', hint: 'proudění vzduchu' },
+      eastern: { cz: 'východní', hint: 'na východě' },
+      sky: { cz: 'obloha', hint: 'nebe' },
+      stars: { cz: 'hvězdy', hint: 'noční hvězdy' },
+      lantern: { cz: 'lucerna', hint: 'přenosná lampa' },
+      blue: { cz: 'modrý', hint: 'modrá barva' },
+      bell: { cz: 'zvonec', hint: 'lodní zvonek' },
+      brass: { cz: 'mosazný', hint: 'z mosazi' },
+      wheel: { cz: 'kormidlo', hint: 'řízení lodi' },
+      compass: { cz: 'kompas', hint: 'střelka severu' },
+      railing: { cz: 'zábradlí', hint: 'ochranné madlo' },
+      sparks: { cz: 'jiskry', hint: 'světelné jiskry' },
+      wand: { cz: 'hůlka', hint: 'kouzelnická hůlka' },
+      hazel: { cz: 'lískový', hint: 'z lísky' },
+      clearing: { cz: 'palouk', hint: 'mýtina v lese' },
+      ferns: { cz: 'kapradí', hint: 'lesní rostliny' },
+      moss: { cz: 'mech', hint: 'měkký porost' },
+      rhythm: { cz: 'rytmus', hint: 'pravidelný tep' },
+      rhyme: { cz: 'rým', hint: 'souzvuk slov' },
+      focus: { cz: 'soustředění', hint: 'pozornost' },
+      fireflies: { cz: 'světlušky', hint: 'svítící brouci' },
+      emerald: { cz: 'smaragdový', hint: 'zelený drahokam' },
+      captain: { cz: 'kapitán', hint: 'velitel lodi' },
+      stands: { cz: 'stojí', hint: 'stát' },
+      watching: { cz: 'sleduje', hint: 'pozorovat' },
+      curl: { cz: 'stáčí se', hint: 'točit se' },
+      around: { cz: 'kolem', hint: 'okolo' },
+      rising: { cz: 'stoupá', hint: 'zvedat se' },
+      almost: { cz: 'skoro', hint: 'téměř' },
+      time: { cz: 'čas', hint: 'doba' },
+      quiet: { cz: 'tichý', hint: 'klidný' },
+      holding: { cz: 'drží', hint: 'držet' },
+      crooked: { cz: 'křivý', hint: 'ohnutý' },
+      spell: { cz: 'kouzlo', hint: 'zaklínadlo' },
+      lights: { cz: 'rozsvítí', hint: 'osvětlit' },
+      dark: { cz: 'tmavý', hint: 'temný' },
+      wake: { cz: 'vzbudit', hint: 'probudit' },
+      foxes: { cz: 'lišky', hint: 'lišky' },
+      wave: { cz: 'mávneš', hint: 'zamávat' }
+    };
+
+    const STORIES = window.STORIES || {};
+
+    const STORAGE_KEY = 'verza_saved_phrases_v1';
+    const VOCAB_STORAGE_KEY = 'verza_vocab_v1';
+    const COMPLETED_KEY = 'verza_completed_by_story_v1';
+
+    let currentStory = 'starlight';
+    let currentEpisode = 1;
+    let speechRate = 1.0;
+    let langMode = 'both';
+    let isLandingView = true;
+    let currentTab = 'story';
+    let collectionFilter = 'all';
+    let choice1 = null;
+    let choice2 = null;
+    let activeDrawerPhraseKey = null;
+    let selectedWordState = null;
+
+    let activeSpeakBtn = null;
+    let activeSpeakKey = null;
+    let activeSpeakOriginalHtml = '';
+    let activeSpeakOriginalClass = '';
+
+    let savedPhrases = loadJson(STORAGE_KEY, ['get through', 'come up with']);
+    let vocabWords = loadJson(VOCAB_STORAGE_KEY, [
+      { id: 'v1', en: 'hazel', cz: 'lískový', note: 'Elroy holds a crooked hazel wand.' },
+      { id: 'v2', en: 'clearing', cz: 'palouk', note: 'Elroy stands in the quiet clearing.' }
+    ]);
+    let completedByStory = loadJson(COMPLETED_KEY, { starlight: [], elroy: [] });
+
+    let blitzIndex = 0, blitzScore = 0, blitzStreak = 0, blitzBestStreak = 0, blitzTimer = null, blitzTimeLeft = 10.0, blitzAnswered = false;
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch { return fallback; }
+    }
+    function saveJson(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+    function getCompleted() {
+      return completedByStory[currentStory] || [];
+    }
+    function markEpisodeCompleted(ep) {
+      const done = new Set(getCompleted());
+      if (done.has(ep)) return;
+      done.add(ep);
+      completedByStory[currentStory] = Array.from(done).sort((a, b) => a - b);
+      saveJson(COMPLETED_KEY, completedByStory);
+      updateStoryUI();
+      renderLandingCards();
+    }
+    function getStoryFallbackSvg(storyId) {
+      if (storyId === 'starlight') {
+        return `
+          <svg class="w-full h-full" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="skyGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#171128"/>
+                <stop offset="55%" stop-color="#2c1649"/>
+                <stop offset="100%" stop-color="#0b3a3a"/>
+              </linearGradient>
+              <radialGradient id="galaxyGlow" cx="76%" cy="32%" r="34%">
+                <stop offset="0%" stop-color="#2ce6d6" stop-opacity="0.55"/>
+                <stop offset="55%" stop-color="#a855f7" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#120d1d" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="800" height="320" fill="url(#skyGrad)"/>
+            <circle cx="608" cy="102" r="210" fill="url(#galaxyGlow)"/>
+            <circle cx="140" cy="70" r="2" fill="#ffffff" opacity="0.8"/>
+            <circle cx="310" cy="52" r="1.5" fill="#2ce6d6" opacity="0.7"/>
+            <circle cx="520" cy="190" r="2" fill="#e9d5ff" opacity="0.6"/>
+          </svg>
+        `;
+      }
+      return `
+        <svg class="w-full h-full" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="forestGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#171128"/>
+              <stop offset="60%" stop-color="#24163d"/>
+              <stop offset="100%" stop-color="#11332f"/>
+            </linearGradient>
+            <radialGradient id="sparkGlow" cx="68%" cy="42%" r="36%">
+              <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.45"/>
+              <stop offset="60%" stop-color="#2ce6d6" stop-opacity="0.16"/>
+              <stop offset="100%" stop-color="#120d1d" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="800" height="320" fill="url(#forestGrad)"/>
+          <circle cx="544" cy="134" r="220" fill="url(#sparkGlow)"/>
+          <circle cx="520" cy="110" r="4" fill="#fde68a" opacity="0.85"/>
+          <circle cx="610" cy="165" r="3" fill="#2ce6d6" opacity="0.75"/>
+        </svg>
+      `;
+    }
+    function getStoryImageCandidates(story) {
+      if (!story) return [];
+      const list = Array.isArray(story.imageCandidates) ? story.imageCandidates : (story.image ? [story.image] : []);
+      return list.filter(Boolean);
+    }
+
+    function bindStoryImageFallback(imgEl, candidates, onAllFailed) {
+      if (!imgEl) return;
+      const queue = [...candidates];
+      imgEl.style.opacity = '0';
+
+      const tryNext = () => {
+        const nextSrc = queue.shift();
+        if (!nextSrc) {
+          imgEl.removeAttribute('src');
+          imgEl.style.opacity = '0';
+          if (typeof onAllFailed === 'function') onAllFailed();
+          return;
+        }
+        imgEl.onload = () => {
+          imgEl.style.opacity = '1';
+        };
+        imgEl.onerror = tryNext;
+        imgEl.src = nextSrc;
+      };
+
+      tryNext();
+    }
+
+    function renderLandingCards() {
+      const grid = document.getElementById('landing-cards-grid');
+      if (!grid) return;
+      const icons = { starlight: '⛵', elroy: '🪄' };
+      const storyIds = Object.keys(STORIES);
+      grid.innerHTML = storyIds.map(id => {
+        const s = STORIES[id];
+        const totalEps = Object.keys(s.episodes || {}).length;
+        const doneCount = (completedByStory[id] || []).length;
+        const fallbackSvg = getStoryFallbackSvg(id);
+        const icon = s.icon || icons[id] || '📖';
+        return `
+          <button id="landing-card-${id}" onclick="openStoryFromLanding('${escapeJsAttr(id)}')" class="glass-card text-left rounded-2xl p-5 border hover:border-aqua-400/60 transition-all space-y-3 group">
+            <div class="-mx-5 -mt-5 mb-3 h-36 sm:h-40 overflow-hidden relative border-b border-amethyst-400/20">
+              <div class="w-full h-full">${fallbackSvg}</div>
+              <img id="landing-img-${id}" alt="${escapeHtml(s.title)}" class="opacity-0 transition-opacity duration-300 absolute inset-0 w-full h-full object-cover object-top" />
+              <div class="absolute inset-0 bg-gradient-to-t from-plum-950/80 via-transparent to-transparent"></div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="w-10 h-10 rounded-xl bg-amethyst-500/20 border border-amethyst-400/30 flex items-center justify-center text-xl">${icon}</span>
+              <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-aqua-400/15 text-aqua-400 border border-aqua-400/30">${doneCount}/${totalEps} hotovo</span>
+            </div>
+            <div class="space-y-1">
+              <h3 class="text-lg font-extrabold text-white group-hover:text-aqua-400 transition-colors">${escapeHtml(s.title)}</h3>
+              <p class="text-xs font-semibold text-amethyst-300">${escapeHtml(s.subtitle)}</p>
+              <p class="text-xs text-slate-300 pt-1 leading-relaxed">${escapeHtml(s.desc)}</p>
+            </div>
+            <div class="pt-1 text-xs font-extrabold text-aqua-400">Otevřít příběh →</div>
+          </button>
+        `;
+      }).join('');
+      storyIds.forEach(id => {
+        const s = STORIES[id];
+        const imgEl = document.getElementById(`landing-img-${id}`);
+        bindStoryImageFallback(imgEl, getStoryImageCandidates(s), () => imgEl?.remove());
+      });
+    }
+    function updateBadges() {
+      document.getElementById('nav-saved-count').textContent = savedPhrases.length;
+      document.getElementById('nav-vocab-count').textContent = vocabWords.length;
+    }
+
+    function syncViewVisibility() {
+      const header = document.getElementById('app-header');
+      const landing = document.getElementById('landing-page');
+      if (isLandingView) {
+        header.classList.add('hidden');
+        landing.classList.remove('hidden');
+        ['story', 'collection', 'vocab', 'blitz'].forEach(t => {
+          document.getElementById(`tab-${t}`).classList.add('hidden');
+        });
+      } else {
+        header.classList.remove('hidden');
+        landing.classList.add('hidden');
+        ['story', 'collection', 'vocab', 'blitz'].forEach(t => {
+          document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== currentTab);
+        });
+      }
+    }
+
+    function goToLanding() {
+      stopSpeech();
+      stopBlitzTimer();
+      selectedWordState = null;
+      isLandingView = true;
+      renderLandingCards();
+      syncViewVisibility();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openStoryFromLanding(storyId) {
+      currentTab = 'story';
+      selectStory(storyId);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectStory(storyId) {
+      if (!STORIES[storyId]) return;
+      stopSpeech();
+      stopBlitzTimer();
+      currentStory = storyId;
+      currentEpisode = 1;
+      choice1 = null;
+      choice2 = null;
+      selectedWordState = null;
+      isLandingView = false;
+      updateStoryUI();
+      renderStory();
+      syncViewVisibility();
+      showToast(`Příběh: ${STORIES[storyId].title}`);
+    }
+
+    function selectEpisode(ep) {
+      stopSpeech();
+      stopBlitzTimer();
+      currentEpisode = ep;
+      choice1 = null;
+      choice2 = null;
+      selectedWordState = null;
+      updateStoryUI();
+      renderStory();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateStoryUI() {
+      const story = STORIES[currentStory];
+      const epData = story.episodes[currentEpisode];
+
+      const headingEl = document.getElementById('story-heading');
+      if (headingEl) headingEl.textContent = story.title;
+
+      const subtitleEl = document.getElementById('story-subtitle-badge');
+      if (subtitleEl) subtitleEl.textContent = `${story.subtitle} · Ep. ${currentEpisode}`;
+
+      const bannerMedia = document.getElementById('story-banner-media');
+      const bannerImg = document.getElementById('story-banner-img');
+      const bannerSvg = document.getElementById('story-banner-svg');
+      if (bannerMedia && bannerImg && bannerSvg) {
+        bannerSvg.innerHTML = getStoryFallbackSvg(currentStory);
+        bannerSvg.classList.remove('hidden');
+        bannerMedia.classList.remove('hidden');
+        const candidates = getStoryImageCandidates(story);
+        if (candidates.length > 0) {
+          bindStoryImageFallback(
+            bannerImg,
+            candidates,
+            () => bannerSvg.classList.remove('hidden')
+          );
+          bannerImg.alt = story.title;
+          bannerImg.onload = () => {
+            bannerImg.style.opacity = '1';
+            bannerSvg.classList.add('hidden');
+          };
+        } else {
+          bannerImg.style.opacity = '0';
+        }
+      }
+
+      const switcher = document.getElementById('episode-switcher');
+      const done = new Set(getCompleted());
+      switcher.innerHTML = [1, 2, 3, 4, 5, 6].map(ep => {
+        const epTitle = story.episodes[ep]?.title || `Ep. ${ep}`;
+        const active = ep === currentEpisode;
+        const isDone = done.has(ep);
+        return `
+          <button onclick="selectEpisode(${ep})" class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-left transition-all ${
+            active
+              ? 'bg-aqua-400/15 border-aqua-400/55 text-white'
+              : 'glass-card border-white/10 text-slate-300 hover:border-amethyst-400/40'
+          }">
+            <span class="text-xs font-extrabold truncate">${epTitle}</span>
+            <span class="text-xs font-extrabold shrink-0 ${isDone ? 'text-aqua-400' : 'text-slate-500'}">${isDone ? '✓' : '·'}</span>
+          </button>
+        `;
+      }).join('');
+
+      const descEl = document.getElementById('blitz-intro-desc');
+      if (descEl && epData) {
+        descEl.textContent = `Doplň správné slovo do fráze z epizody ${epData.title} dřív, než vyprší časomíra.`;
+      }
+    }
+
+    function switchTab(tab) {
+      stopSpeech();
+      stopBlitzTimer();
+      isLandingView = false;
+      currentTab = tab;
+      syncViewVisibility();
+      ['story', 'collection', 'vocab', 'blitz'].forEach(t => {
+        const btn = document.getElementById(`nav-${t}`);
+        btn.className = t === tab
+          ? 'nav-tab shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-aqua-400/15 text-aqua-400 border border-aqua-400/40'
+          : 'nav-tab shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-slate-300 border border-transparent hover:bg-white/5';
+      });
+      if (tab === 'collection') renderCollection();
+      if (tab === 'vocab') renderVocab();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function setSpeechRate(rate) {
+      speechRate = rate;
+      document.getElementById('rate-085').className = rate === 0.85 ? 'px-2.5 py-1.5 rounded-lg bg-aqua-400 text-plum-950' : 'px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white';
+      document.getElementById('rate-100').className = rate === 1.0 ? 'px-2.5 py-1.5 rounded-lg bg-aqua-400 text-plum-950' : 'px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white';
+      showToast(`Rychlost hlasu: ${rate}×`);
+    }
+
+    function getAvailableEnglishVoices() {
+      if (!('speechSynthesis' in window)) return [];
+      const voices = window.speechSynthesis.getVoices() || [];
+      return voices.filter(v => (v.lang || '').toLowerCase().startsWith('en'));
+    }
+
+    function scoreVoiceQuality(voice) {
+      const name = (voice.name || '').toLowerCase();
+      const lang = (voice.lang || '').toLowerCase();
+      let score = 0;
+      if (lang === 'en-gb') score += 30;
+      else if (lang === 'en-us') score += 20;
+      else if (lang.startsWith('en')) score += 10;
+      if (name.includes('natural') || name.includes('neural') || name.includes('online')) score += 40;
+      if (name.includes('google')) score += 20;
+      if (name.includes('siri') || name.includes('daniel') || name.includes('kate') || name.includes('serena') || name.includes('moira')) score += 15;
+      if (!voice.localService) score += 8;
+      return score;
+    }
+
+    function pickBestVoice() {
+      const voices = getAvailableEnglishVoices();
+      if (!voices.length) return null;
+      return [...voices].sort((a, b) => scoreVoiceQuality(b) - scoreVoiceQuality(a))[0];
+    }
+
+    function speakText(text, onEnd = null, highlightEl = null, triggerBtn = null, btnMode = 'label') {
+      if (!('speechSynthesis' in window)) return;
+      const clean = text.replace(/\[\[|\]\]/g, '').replace(/"/g, '');
+      const key = triggerBtn ? (triggerBtn.id || clean) : clean;
+      if ((triggerBtn && activeSpeakBtn === triggerBtn) || (!triggerBtn && activeSpeakKey === key && window.speechSynthesis.speaking)) {
+        stopSpeech();
+        return;
+      }
+      stopSpeech();
+      const utter = new SpeechSynthesisUtterance(clean);
+      const voice = pickBestVoice();
+      if (voice) {
+        utter.voice = voice;
+        utter.lang = voice.lang || 'en-GB';
+      } else {
+        utter.lang = 'en-GB';
+      }
+      utter.rate = speechRate;
+      activeSpeakKey = key;
+      if (highlightEl) highlightEl.classList.add('speaking-active');
+      if (triggerBtn) {
+        activeSpeakBtn = triggerBtn;
+        activeSpeakOriginalHtml = triggerBtn.innerHTML;
+        activeSpeakOriginalClass = triggerBtn.className;
+        triggerBtn.innerHTML = btnMode === 'icon' ? '⏹' : '⏹ Zastavit';
+      }
+      utter.onend = () => { stopSpeech(); if (onEnd) onEnd(); };
+      utter.onerror = () => { stopSpeech(); if (onEnd) onEnd(); };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.querySelectorAll('.speaking-active').forEach(el => el.classList.remove('speaking-active'));
+      if (activeSpeakBtn) {
+        activeSpeakBtn.innerHTML = activeSpeakOriginalHtml;
+        activeSpeakBtn.className = activeSpeakOriginalClass;
+      }
+      activeSpeakBtn = null; activeSpeakKey = null;
+    }
+
+    function setLangMode(mode) {
+      langMode = mode;
+      ['en', 'both', 'cz'].forEach(m => {
+        const b = document.getElementById(`lang-${m}`);
+        b.className = m === mode
+          ? 'lang-btn px-2 sm:px-2.5 py-1.5 rounded-lg bg-amethyst-500/30 text-white border border-amethyst-400/40'
+          : 'lang-btn px-2 sm:px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white';
+      });
+      renderStory();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJsAttr(str) {
+      return String(str ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;')
+        .replace(/\r?\n/g, ' ');
+    }
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function parsePhraseMarkup(enText) {
+      const parts = enText.split(/(\[\[.*?\]\])/g);
+      return parts.map(part => {
+        if (!part) return '';
+        const phraseMatch = part.match(/^\[\[(.*?)\]\]$/);
+        if (phraseMatch) {
+          const raw = phraseMatch[1];
+          const lower = raw.toLowerCase();
+          const baseMap = { 'makes sense': 'make sense', 'turns out': 'turn out', 'dawns on': 'dawn on' };
+          const lookup = baseMap[lower] || lower;
+          const key = Object.keys(PHRASES).find(k => k.toLowerCase() === lookup) || raw;
+          const saved = savedPhrases.includes(key);
+          return `<span class="phrase-token ${saved ? 'saved' : ''}" onclick="openPhraseDrawer('${key.replace(/'/g, "\\'")}')">${raw}</span>`;
+        }
+        return part;
+      }).join('');
+    }
+
+    function renderChoicePhraseMarkup(enText) {
+      const phraseKeys = Object.keys(PHRASES).sort((a, b) => b.length - a.length);
+      if (!phraseKeys.length) return enText;
+      const pattern = new RegExp(`(${phraseKeys.map(k => escapeRegex(k)).join('|')})`, 'gi');
+      return enText.split(pattern).map(part => {
+        if (!part) return '';
+        const matchedKey = phraseKeys.find(k => k.toLowerCase() === part.toLowerCase());
+        if (!matchedKey) return part;
+        const saved = savedPhrases.includes(matchedKey);
+        return `<span class="phrase-token ${saved ? 'saved' : ''}" onclick="event.stopPropagation(); openPhraseDrawer('${matchedKey.replace(/'/g, "\\'")}');">${part}</span>`;
+      }).join('');
+    }
+
+    function stopBlitzTimer() {
+      if (blitzTimer) {
+        clearInterval(blitzTimer);
+        blitzTimer = null;
+      }
+    }
+
+    function openPhraseDrawer(phraseKey) {
+      const normalized = Object.keys(PHRASES).find(k => k.toLowerCase() === String(phraseKey || '').toLowerCase()) || phraseKey;
+      const info = PHRASES[normalized] || {
+        category: 'other',
+        meaning: 'výraz ze scény',
+        note: 'Fráze z aktuálního příběhu.',
+        exampleEn: normalized,
+        exampleCz: ''
+      };
+
+      activeDrawerPhraseKey = normalized;
+
+      const catEl = document.getElementById('drawer-category');
+      const phraseEl = document.getElementById('drawer-phrase');
+      const meaningEl = document.getElementById('drawer-meaning');
+      const noteEl = document.getElementById('drawer-note');
+      const exEnEl = document.getElementById('drawer-example-en');
+      const exCzEl = document.getElementById('drawer-example-cz');
+      const backdropEl = document.getElementById('phrase-backdrop');
+      const drawerEl = document.getElementById('phrase-drawer');
+
+      if (catEl) catEl.textContent = info.category || 'other';
+      if (phraseEl) phraseEl.textContent = normalized;
+      if (meaningEl) meaningEl.textContent = info.meaning || '';
+      if (noteEl) noteEl.textContent = info.note || '';
+      if (exEnEl) exEnEl.textContent = info.exampleEn || normalized;
+      if (exCzEl) exCzEl.textContent = info.exampleCz || '';
+
+      updateDrawerSaveButton();
+
+      if (backdropEl) backdropEl.classList.remove('hidden');
+      if (drawerEl) drawerEl.classList.remove('hidden');
+    }
+
+    function closePhraseDrawer() {
+      const backdropEl = document.getElementById('phrase-backdrop');
+      const drawerEl = document.getElementById('phrase-drawer');
+      if (backdropEl) backdropEl.classList.add('hidden');
+      if (drawerEl) drawerEl.classList.add('hidden');
+      activeDrawerPhraseKey = null;
+    }
+
+    function updateDrawerSaveButton() {
+      const btn = document.getElementById('drawer-save-btn');
+      if (!btn || !activeDrawerPhraseKey) return;
+      const isSaved = savedPhrases.includes(activeDrawerPhraseKey);
+      btn.textContent = isSaved ? '✓ Uloženo ve sbírce (odebrat)' : 'Uložit do sbírky';
+      btn.className = isSaved
+        ? 'w-full py-3 rounded-xl font-extrabold text-sm transition-all flex items-center justify-center gap-2 bg-amethyst-500/30 hover:bg-amethyst-500/40 text-amethyst-100 border border-amethyst-400/50'
+        : 'w-full py-3 rounded-xl font-extrabold text-sm transition-all flex items-center justify-center gap-2 bg-aqua-400 hover:bg-aqua-500 text-plum-950 shadow-lg shadow-aqua-400/20';
+    }
+
+    function toggleSaveCurrentPhrase() {
+      if (!activeDrawerPhraseKey) return;
+      const idx = savedPhrases.indexOf(activeDrawerPhraseKey);
+      if (idx >= 0) {
+        savedPhrases.splice(idx, 1);
+        showToast(`Odebráno ze sbírky: ${activeDrawerPhraseKey}`);
+      } else {
+        savedPhrases.unshift(activeDrawerPhraseKey);
+        showToast(`Uloženo do sbírky: ${activeDrawerPhraseKey}`);
+      }
+      saveJson(STORAGE_KEY, savedPhrases);
+      updateBadges();
+      updateDrawerSaveButton();
+      renderStory();
+      if (currentTab === 'collection') renderCollection();
+    }
+
+    function speakDrawerPhrase(btnEl) {
+      if (!activeDrawerPhraseKey) return;
+      speakText(activeDrawerPhraseKey, null, null, btnEl, 'icon');
+    }
+
+    function renderStory() {
+      const story = STORIES[currentStory];
+      const ep = story?.episodes?.[currentEpisode];
+      const stream = document.getElementById('story-stream');
+      const restartWrap = document.getElementById('story-restart-wrap');
+      if (!ep || !stream) return;
+
+      const showEn = langMode === 'en' || langMode === 'both';
+      const showCz = langMode === 'cz' || langMode === 'both';
+
+      const renderTextCard = (item, cardId, extraBadge = '') => `
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-2.5 animate-rise">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amethyst-300">${item.speaker}</span>
+              ${extraBadge ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-aqua-400/15 text-aqua-300 border border-aqua-400/30">${extraBadge}</span>` : ''}
+            </div>
+            <button onclick="speakText('${escapeJsAttr(item.en)}', null, this.closest('.glass-card'), this, 'icon')" class="px-2.5 py-1 rounded-lg bg-aqua-400/15 hover:bg-aqua-400/25 border border-aqua-400/35 text-aqua-400 text-xs font-bold">🔊</button>
+          </div>
+          ${showEn ? `<p class="text-base sm:text-lg text-white leading-relaxed">${parsePhraseMarkup(item.en)}</p>` : ''}
+          ${showCz ? `<p class="text-sm text-slate-300 leading-relaxed">${item.cz}</p>` : ''}
+        </div>
+      `;
+
+      const renderChoiceCard = (cp, slot, selectedId) => {
+        if (!cp) return '';
+        const chosen = cp.options.find(o => o.id === selectedId) || null;
+        return `
+          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3 border-aqua-400/25 animate-rise">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-aqua-400">${cp.promptCz}</div>
+            <div class="grid grid-cols-1 gap-2.5">
+              ${cp.options.map(opt => {
+                const isSelected = selectedId === opt.id;
+                return `
+                  <button onclick="chooseStoryOption(${slot}, '${opt.id}')" class="text-left rounded-xl p-3.5 border transition-all space-y-1.5 ${
+                    isSelected
+                      ? 'bg-aqua-400/15 border-aqua-400 text-white shadow-lg shadow-aqua-400/10'
+                      : 'bg-plum-950/60 border-white/10 text-slate-200 hover:border-amethyst-400/50'
+                  }">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-extrabold text-aqua-400">Možnost ${opt.label}</span>
+                      <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/5 text-slate-300">${opt.toneBadge}</span>
+                    </div>
+                    ${showEn ? `<div class="text-sm sm:text-base font-semibold text-white leading-snug">${renderChoicePhraseMarkup(opt.en)}</div>` : ''}
+                    ${showCz ? `<div class="text-xs text-slate-300">${opt.cz}</div>` : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${chosen ? `
+              <div class="rounded-xl bg-amethyst-500/15 border border-amethyst-400/30 p-3 text-xs text-amethyst-100 space-y-2">
+                <div class="font-semibold">${chosen.feedbackCz}</div>
+                ${chosen.nextParagraph ? `
+                  <div class="pt-2 border-t border-white/10 space-y-1">
+                    <div class="text-[11px] font-extrabold uppercase text-aqua-300">${chosen.nextParagraph.speaker}</div>
+                    ${showEn ? `<div class="text-sm text-white">${parsePhraseMarkup(chosen.nextParagraph.en)}</div>` : ''}
+                    ${showCz ? `<div class="text-xs text-slate-300">${chosen.nextParagraph.cz}</div>` : ''}
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      };
+
+      const parts = [];
+
+      ep.intro.forEach((item, idx) => {
+        parts.push(renderTextCard(item, `intro-${currentStory}-${currentEpisode}-${idx}`));
+      });
+
+      if (ep.cp1) {
+        parts.push(renderChoiceCard(ep.cp1, 1, choice1));
+      }
+
+      if (choice1 && ep.bridge) {
+        parts.push(renderTextCard(ep.bridge, `bridge-${currentStory}-${currentEpisode}`, 'Pokračování'));
+      }
+
+      if (choice1 && ep.cp2) {
+        parts.push(renderChoiceCard(ep.cp2, 2, choice2));
+      }
+
+      if (choice1 && choice2) {
+        markEpisodeCompleted(currentEpisode);
+        const isLastEpisode = currentEpisode >= 6;
+        const nextLabel = isLastEpisode
+          ? '← Všechny příběhy'
+          : `Pokračovat na Ep. ${currentEpisode + 1} →`;
+        const nextAction = isLastEpisode ? 'goToLanding()' : 'continueAfterBlitz()';
+        parts.push(`
+          <div class="glass-card rounded-2xl p-5 text-center space-y-3 border-aqua-400/40 animate-rise">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-aqua-400">Konec kapitoly</div>
+            <h3 class="text-xl font-extrabold text-white">${ep.endTitle || 'Kapitola dokončena'}</h3>
+            <p class="text-sm text-slate-300">${ep.endDesc || ''}</p>
+            ${ep.teaser ? `<p class="text-xs text-amethyst-200">${ep.teaser}</p>` : ''}
+            <div class="flex items-center justify-center gap-2.5 flex-wrap pt-2">
+              <button onclick="switchTab('blitz'); startBlitz();" class="px-4 py-2.5 rounded-xl bg-amethyst-500/25 hover:bg-amethyst-500/35 border border-amethyst-400/45 text-amethyst-100 font-bold text-xs sm:text-sm">⚡ Bleskové kolo</button>
+              <button onclick="${nextAction}" class="px-5 py-2.5 rounded-xl bg-aqua-400 hover:bg-aqua-500 text-plum-950 font-extrabold text-xs sm:text-sm">${nextLabel}</button>
+            </div>
+          </div>
+        `);
+      }
+
+      stream.innerHTML = parts.join('');
+      if (restartWrap) {
+        restartWrap.classList.toggle('hidden', !(choice1 || choice2));
+      }
+    }
+
+    function chooseStoryOption(slot, optionId) {
+      stopSpeech();
+      if (slot === 1) {
+        choice1 = optionId;
+        choice2 = null;
+      } else if (slot === 2) {
+        choice2 = optionId;
+      }
+      renderStory();
+    }
+
+    function resetStory() {
+      stopSpeech();
+      choice1 = null;
+      choice2 = null;
+      selectedWordState = null;
+      renderStory();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startBlitz() {
+      const ep = STORIES[currentStory]?.episodes?.[currentEpisode];
+      const questions = ep?.blitz || [];
+      if (!questions.length) return;
+
+      stopBlitzTimer();
+      blitzIndex = 0;
+      blitzScore = 0;
+      blitzStreak = 0;
+      blitzBestStreak = 0;
+      blitzAnswered = false;
+
+      document.getElementById('blitz-intro').classList.add('hidden');
+      document.getElementById('blitz-summary').classList.add('hidden');
+      document.getElementById('blitz-active').classList.remove('hidden');
+
+      renderBlitzQuestion();
+    }
+
+    function renderBlitzQuestion() {
+      const ep = STORIES[currentStory]?.episodes?.[currentEpisode];
+      const questions = ep?.blitz || [];
+      const q = questions[blitzIndex];
+      if (!q) return finishBlitz();
+
+      blitzAnswered = false;
+      blitzTimeLeft = 10.0;
+
+      document.getElementById('blitz-progress').textContent = `Otázka ${blitzIndex + 1} / ${questions.length}`;
+      document.getElementById('blitz-streak').textContent = blitzStreak;
+      document.getElementById('blitz-sentence').textContent = q.sentence;
+      document.getElementById('blitz-hint').textContent = q.hint || '';
+      document.getElementById('blitz-feedback').classList.add('hidden');
+      document.getElementById('blitz-next-btn').classList.add('hidden');
+
+      const optsEl = document.getElementById('blitz-options');
+      optsEl.innerHTML = q.options.map(opt => `
+        <button onclick="answerBlitz('${opt.replace(/'/g, "\\'")}')" class="px-3 py-3 rounded-xl bg-plum-950/80 hover:bg-aqua-400/15 border border-amethyst-400/30 hover:border-aqua-400 text-sm font-extrabold text-white transition-all">
+          ${opt}
+        </button>
+      `).join('');
+
+      updateBlitzTimerUI();
+      stopBlitzTimer();
+      blitzTimer = setInterval(() => {
+        blitzTimeLeft = Math.max(0, blitzTimeLeft - 0.1);
+        updateBlitzTimerUI();
+        if (blitzTimeLeft <= 0) {
+          answerBlitz(null);
+        }
+      }, 100);
+    }
+
+    function updateBlitzTimerUI() {
+      const label = document.getElementById('blitz-time-label');
+      const bar = document.getElementById('blitz-timer-bar');
+      if (label) label.textContent = `${blitzTimeLeft.toFixed(1)}s`;
+      if (bar) bar.style.width = `${(blitzTimeLeft / 10) * 100}%`;
+    }
+
+    function answerBlitz(chosen) {
+      if (blitzAnswered) return;
+      blitzAnswered = true;
+      stopBlitzTimer();
+
+      const ep = STORIES[currentStory]?.episodes?.[currentEpisode];
+      const q = ep?.blitz?.[blitzIndex];
+      const isCorrect = chosen && chosen.toLowerCase() === q.answer.toLowerCase();
+
+      if (isCorrect) {
+        blitzScore += 1;
+        blitzStreak += 1;
+        blitzBestStreak = Math.max(blitzBestStreak, blitzStreak);
+      } else {
+        blitzStreak = 0;
+      }
+
+      document.getElementById('blitz-streak').textContent = blitzStreak;
+
+      const fb = document.getElementById('blitz-feedback');
+      fb.className = isCorrect
+        ? 'rounded-xl p-4 text-sm space-y-1 bg-emerald-500/15 border border-emerald-400/40 text-emerald-100'
+        : 'rounded-xl p-4 text-sm space-y-1 bg-rose-500/15 border border-rose-400/40 text-rose-100';
+      fb.innerHTML = `
+        <div class="font-extrabold">${isCorrect ? '✓ Správně!' : (chosen ? `✗ Správně je „${q.answer}“` : `⏱ Čas vypršel – správně je „${q.answer}“`)}</div>
+        <div class="text-xs opacity-90">${q.full}</div>
+      `;
+      fb.classList.remove('hidden');
+
+      const nextBtn = document.getElementById('blitz-next-btn');
+      nextBtn.textContent = blitzIndex + 1 < (ep?.blitz?.length || 0) ? 'Další otázka →' : 'Dokončit kolo →';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextBlitzQuestion() {
+      const questions = STORIES[currentStory]?.episodes?.[currentEpisode]?.blitz || [];
+      blitzIndex += 1;
+      if (blitzIndex >= questions.length) {
+        finishBlitz();
+      } else {
+        renderBlitzQuestion();
+      }
+    }
+
+    function finishBlitz() {
+      stopBlitzTimer();
+      const questions = STORIES[currentStory]?.episodes?.[currentEpisode]?.blitz || [];
+      markEpisodeCompleted(currentEpisode);
+
+      document.getElementById('blitz-active').classList.add('hidden');
+      document.getElementById('blitz-summary').classList.remove('hidden');
+
+      document.getElementById('blitz-final-score').textContent = `${blitzScore} / ${questions.length}`;
+      document.getElementById('blitz-best-streak').textContent = blitzBestStreak;
+      document.getElementById('blitz-final-msg').textContent = blitzScore >= Math.ceil(questions.length * 0.6)
+        ? 'Skvělá práce! Fráze z této kapitoly už máš v uchu.'
+        : 'Dobrý trénink – můžeš si kolo zopakovat nebo pokračovat dál.';
+
+      const nextBtn = document.getElementById('blitz-next-chapter-btn');
+      if (nextBtn) {
+        nextBtn.textContent = currentEpisode < 6
+          ? `Pokračovat na Ep. ${currentEpisode + 1} →`
+          : '← Všechny příběhy';
+      }
+    }
+
+    function continueAfterBlitz() {
+      stopBlitzTimer();
+      if (currentEpisode < 6) {
+        switchTab('story');
+        selectEpisode(currentEpisode + 1);
+      } else {
+        goToLanding();
+      }
+    }
+
+    function setCollectionFilter(filter) {
+      collectionFilter = filter;
+      ['all', 'get', 'make', 'take', 'give', 'keep', 'other'].forEach(f => {
+        const btn = document.getElementById(`filter-${f}`);
+        if (!btn) return;
+        btn.className = f === filter
+          ? 'col-filter px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amethyst-500/30 text-white border border-amethyst-400/40'
+          : 'col-filter px-3.5 py-1.5 rounded-xl text-xs font-bold bg-plum-950/60 text-slate-300 border border-white/10';
+      });
+      renderCollection();
+    }
+
+    function renderCollection() {
+      const listEl = document.getElementById('collection-list');
+      if (!listEl) return;
+
+      const filtered = savedPhrases.filter(key => {
+        if (collectionFilter === 'all') return true;
+        const cat = PHRASES[key]?.category || 'other';
+        return cat === collectionFilter;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div class="glass-card rounded-2xl p-6 text-center space-y-1.5">
+            <div class="text-sm font-bold text-white">V tomto filtru zatím nejsou žádné fráze</div>
+            <p class="text-xs text-slate-400">Klikni v příběhu na tyrkysovou frázi a ulož si ji do sbírky.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(key => {
+        const info = PHRASES[key] || { category: 'other', meaning: 'výraz ze scény', note: '', exampleEn: key, exampleCz: '' };
+        const safeKey = key.replace(/'/g, "\\'");
+        return `
+          <div class="glass-card rounded-2xl p-4 space-y-2.5 animate-rise">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amethyst-500/25 text-amethyst-300 border border-amethyst-400/35">${info.category || 'other'}</span>
+                <h3 class="text-base font-extrabold text-aqua-400 mt-1">${key}</h3>
+                <p class="text-sm font-bold text-white">${info.meaning}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="speakText('${safeKey}', null, this.closest('.glass-card'), this, 'icon')" class="px-2.5 py-1.5 rounded-xl bg-aqua-400/15 hover:bg-aqua-400/25 border border-aqua-400/35 text-aqua-400 text-xs font-bold">🔊</button>
+                <button onclick="openPhraseDrawer('${safeKey}')" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 text-xs font-bold">Detail</button>
+                <button onclick="removeSavedPhrase('${safeKey}')" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-rose-300 text-xs font-bold">Odebrat</button>
+              </div>
+            </div>
+            ${info.exampleEn ? `
+              <div class="rounded-xl bg-plum-950/65 border border-white/10 p-3">
+                <p class="text-xs font-semibold text-slate-200">${info.exampleEn}</p>
+                ${info.exampleCz ? `<p class="text-[11px] text-slate-400 mt-0.5">${info.exampleCz}</p>` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function removeSavedPhrase(phraseKey) {
+      savedPhrases = savedPhrases.filter(p => p !== phraseKey);
+      saveJson(STORAGE_KEY, savedPhrases);
+      updateBadges();
+      renderCollection();
+      renderStory();
+      showToast(`Odebráno ze sbírky: ${phraseKey}`);
+    }
+
+    function exportCollection() {
+      const lines = savedPhrases.map(key => {
+        const info = PHRASES[key];
+        return info ? `${key} — ${info.meaning}` : key;
+      });
+      const text = lines.join('\n') || 'Sbírka je prázdná.';
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Sbírka zkopírována do schránky');
+      } catch {
+        showToast('Export se nepodařil');
+      }
+    }
+
+    function resetCollectionPrompt() {
+      document.getElementById('reset-confirm-bar')?.classList.remove('hidden');
+    }
+    function cancelClearCollection() {
+      document.getElementById('reset-confirm-bar')?.classList.add('hidden');
+    }
+    function confirmClearCollection() {
+      savedPhrases = [];
+      saveJson(STORAGE_KEY, savedPhrases);
+      cancelClearCollection();
+      updateBadges();
+      renderCollection();
+      renderStory();
+      showToast('Sbírka byla vymazána');
+    }
+
+    function renderVocab() {
+      const listEl = document.getElementById('vocab-list');
+      if (!listEl) return;
+
+      const query = (document.getElementById('vocab-search-input')?.value || '').trim().toLowerCase();
+      const filtered = vocabWords.filter(w => {
+        if (!query) return true;
+        return (w.en || '').toLowerCase().includes(query)
+          || (w.cz || '').toLowerCase().includes(query)
+          || (w.note || '').toLowerCase().includes(query);
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div class="glass-card rounded-2xl p-6 text-center space-y-1.5">
+            <div class="text-sm font-bold text-white">Slovníček je zatím prázdný</div>
+            <p class="text-xs text-slate-400">Přidej nové slovíčko formulářem výše.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const safeEn = escapeJsAttr(item.en || '');
+        const safeId = escapeJsAttr(item.id || '');
+        return `
+          <div class="glass-card rounded-2xl p-4 flex items-start justify-between gap-3 animate-rise">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-baseline gap-2 flex-wrap">
+                <span class="text-base font-extrabold text-aqua-400">${escapeHtml(item.en)}</span>
+                <span class="text-sm font-bold text-white">→ ${escapeHtml(item.cz)}</span>
+              </div>
+              ${item.note ? `<p class="text-xs text-slate-400">${escapeHtml(item.note)}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="speakText('${safeEn}', null, this.closest('.glass-card'), this, 'icon')" class="px-2.5 py-1.5 rounded-xl bg-aqua-400/15 hover:bg-aqua-400/25 border border-aqua-400/35 text-aqua-400 text-xs font-bold">🔊</button>
+              <button onclick="deleteVocabWord('${safeId}')" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-rose-300 text-xs font-bold">Smazat</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addVocabWord(event) {
+      event.preventDefault();
+      const enInput = document.getElementById('vocab-en-input');
+      const czInput = document.getElementById('vocab-cz-input');
+      const noteInput = document.getElementById('vocab-note-input');
+      const en = (enInput?.value || '').trim();
+      const cz = (czInput?.value || '').trim();
+      const note = (noteInput?.value || '').trim();
+      if (!en || !cz) return;
+
+      vocabWords.unshift({
+        id: `v_${Date.now()}`,
+        en,
+        cz,
+        note
+      });
+      saveJson(VOCAB_STORAGE_KEY, vocabWords);
+      if (enInput) enInput.value = '';
+      if (czInput) czInput.value = '';
+      if (noteInput) noteInput.value = '';
+
+      updateBadges();
+      renderVocab();
+      renderStory();
+      showToast(`Uloženo do slovníčku: ${en}`);
+    }
+
+    function deleteVocabWord(id) {
+      vocabWords = vocabWords.filter(w => w.id !== id);
+      saveJson(VOCAB_STORAGE_KEY, vocabWords);
+      updateBadges();
+      renderVocab();
+      renderStory();
+      showToast('Slovo smazáno ze slovníčku');
+    }
+
+    function exportVocab() {
+      const text = vocabWords.map(w => `${w.en} — ${w.cz}${w.note ? ` (${w.note})` : ''}`).join('\n') || 'Slovníček je prázdný.';
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Slovníček zkopírován do schránky');
+      } catch {
+        showToast('Export se nepodařil');
+      }
+    }
+
+    function resetVocabPrompt() {
+      document.getElementById('vocab-reset-confirm-bar')?.classList.remove('hidden');
+    }
+    function cancelClearVocab() {
+      document.getElementById('vocab-reset-confirm-bar')?.classList.add('hidden');
+    }
+    function confirmClearVocab() {
+      vocabWords = [];
+      saveJson(VOCAB_STORAGE_KEY, vocabWords);
+      cancelClearVocab();
+      updateBadges();
+      renderVocab();
+      renderStory();
+      showToast('Slovníček byl vymazán');
+    }
+
+    function init() {
+      updateBadges();
+      renderLandingCards();
+      updateStoryUI();
+      renderStory();
+      renderCollection();
+      renderVocab();
+      syncViewVisibility();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
